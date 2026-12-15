@@ -1,0 +1,65 @@
+# macOS and Finder
+.DS_Store
+.DS_Store?
+._*
+.AppleDouble
+.AppleDB/
+.AppleDesktop/
+.LSOverride
+.Spotlight-V100/
+.Trash/
+.Trashes/
+.fseventsd/
+.TemporaryItems/
+.VolumeIcon.icns
+.DocumentRevisions-V100/
+.apdisk
+.com.apple.timemachine.donotpresent
+Network Trash Folder/
+Temporary Items/
+
+# Local builds, Swift and Xcode
+/build/
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.xcarchive/
+*.xcresult/
+*.xcactivitylog
+*.xccoverage
+*.xccovreport
+*.xccovarchive/
+*.app/
+*.dSYM/
+*.dSYM.zip
+*.dmg
+*.pkg
+*.o
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+*.swiftdeps
+*.pcm
+*.dia
+*.profraw
+*.profdata
+
+# Temporary and editor files
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.orig
+*.bak
+*.swp
+*.swo
+*~
+
+# Local release packages and checksums
+/dist/
+*.mpkg
+*.dmgpart
