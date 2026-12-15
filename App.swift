@@ -71,8 +71,8 @@ struct ZapretMenu: View {
     private var status: String {
         if engine.installing { return "Настройка службы…" }
         if engine.stopping { return "Отключение…" }
-        if engine.ready { return "Подключено" }
-        return engine.active ? "Подключение…" : "Отключено"
+        if engine.active && !engine.ready { return "Подключение…" }
+        return "Zapret"
     }
 
     private var locked: Bool { engine.active || engine.installing }
@@ -86,15 +86,13 @@ struct ZapretMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 3) {
-                switchRow("Zapret", isOn: connection, shortcut: true)
+            // Keep the panel height stable while the menu bar window is open.
+            ZStack {
+                switchRow(status, isOn: connection, shortcut: true)
                     .font(.headline)
                     .disabled(engine.installing || engine.stopping)
-                if engine.installing || engine.stopping || (engine.active && !engine.ready) {
-                    Text(status).secondaryLabel()
-                }
-                if let message = engine.error {
-                    Button("Показать ошибку…") { showError(message) }
+                if let message = engine.error, !locked {
+                    Button("Ошибка…") { showError(message) }
                         .buttonStyle(.link)
                 }
             }
@@ -112,14 +110,13 @@ struct ZapretMenu: View {
             }
             .menuRow()
             .disabled(locked)
+            .help(locked ? "Для смены профиля выключите Zapret." : "Выбрать профиль")
             .onChange(of: profile) { _ in engine.error = nil }
             VStack(alignment: .leading, spacing: 3) {
                 switchRow("Блокировать QUIC", isOn: $block).disabled(locked)
                 Text("Отключает QUIC на порту 443, чтобы браузер мог перейти на TCP.").secondaryLabel()
-                if locked {
-                    Text("Для смены настроек выключите Zapret.").secondaryLabel()
-                }
             }
+            .help(locked ? "Для смены настроек выключите Zapret." : "Блокировка QUIC")
             .padding(.horizontal, 8)
             .padding(.top, 6)
             separator
@@ -276,9 +273,27 @@ private struct ControlCenterSwitch: ToggleStyle {
 
 private struct MenuCorners: NSViewRepresentable {
     final class Anchor: NSView {
+        private var radiusObserver: NSKeyValueObservation?
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            radiusObserver = nil
+            applyCorners()
+            radiusObserver = window?.contentView?.layer?.observe(\.cornerRadius, options: [.new]) { [weak self] _, change in
+                guard change.newValue != 15 else { return }
+                DispatchQueue.main.async { self?.applyCorners() }
+            }
+        }
+
+        override func layout() {
+            super.layout()
+            applyCorners()
+        }
+
+        func applyCorners() {
             guard let window, let content = window.contentView else { return }
+            if content.layer?.cornerRadius == 15, content.layer?.masksToBounds == true,
+               !window.isOpaque, window.backgroundColor == .clear { return }
             window.isOpaque = false
             window.backgroundColor = .clear
             content.wantsLayer = true
@@ -289,6 +304,6 @@ private struct MenuCorners: NSViewRepresentable {
         }
     }
 
-    func makeNSView(context: Context) -> NSView { Anchor() }
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    func makeNSView(context: Context) -> Anchor { Anchor() }
+    func updateNSView(_ nsView: Anchor, context: Context) { nsView.applyCorners() }
 }
